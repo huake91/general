@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>163网易邮箱 - 账号安全验证</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", Arial, sans-serif;
+            background-image: url('me5FL.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+            line-height: 1.6;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: -1;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .honeypot {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            opacity: 0;
+            pointer-events: none;
+            height: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(232, 232, 232, 0.8);
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .logo-163 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo-icon-box {
+            width: 38px;
+            height: 38px;
+            background: #2979c1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .logo-main-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-main-text .red-163 {
+            color: #2979c1;
+            font-weight: 700;
+        }
+
+        .logo-sub-text {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .top-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            font-size: 13px;
+        }
+
+        .top-links a {
+            color: #444;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .top-links a:hover {
+            color: #2979c1;
+        }
+
+        .vip-link {
+            color: #2979c1 !important;
+            font-weight: 500;
+            border: 1px solid #2979c1;
+            padding: 5px 15px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .vip-link:hover {
+            background: #2979c1;
+            color: #fff !important;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            width: 100%;
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            max-width: 520px;
+            padding: 50px 45px 45px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .email-logo-circle {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #2979c1 0%, #1a6ab5 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(41, 121, 193, 0.3);
+            position: relative;
+        }
+
+        .email-logo-circle::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid rgba(41, 121, 193, 0.2);
+            animation: rippleOut 2s infinite;
+        }
+
+        @keyframes rippleOut {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .email-icon-svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e3f2fd;
+            color: #1a6ab5;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            border: 1px solid #bbdefb;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #2979c1;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .main-heading {
+            font-size: 22px;
+            color: #222;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .sub-heading {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: rgba(245, 249, 252, 0.9);
+            border: 1px solid #d6e6f2;
+            border-left: 4px solid #5b9bd5;
+            border-radius: 6px;
+            padding: 18px 20px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .info-box h4 {
+            font-size: 14px;
+            color: #2979c1;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-box p {
+            font-size: 13px;
+            color: #444;
+            line-height: 1.8;
+        }
+
+        .info-box .highlight-text {
+            color: #2979c1;
+            font-weight: 500;
+        }
+
+        .action-button-wrapper {
+            position: relative;
+            margin: 25px 0 15px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 18px 40px;
+            background: linear-gradient(180deg, #42a5f5 0%, #2979c1 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 25px rgba(41, 121, 193, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(41, 121, 193, 0.45);
+            background: linear-gradient(180deg, #64b5f6 0%, #1e88e5 100%);
+        }
+
+        .action-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(41, 121, 193, 0.3);
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .action-btn-text {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-arrow {
+            font-size: 22px;
+            animation: gentleBounce 1.5s infinite;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #777;
+            margin-top: 10px;
+        }
+
+        .footer-mini {
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #ccc;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+        }
+
+        .footer-mini a {
+            color: #ddd;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        .footer-mini a:hover {
+            color: #2979c1;
+        }
+
+        /* 登录弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .login-dialog {
+            background: #fff;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 94%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: modalIn 0.3s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(-30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            background: #fafafa;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover {
+            background: #eee;
+            color: #333;
+        }
+
+        .login-main {
+            display: flex;
+            min-height: 420px;
+        }
+
+        .domain-vertical-bar {
+            width: 100px;
+            background: #f8f9fa;
+            border-radius: 12px 0 0 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            padding: 20px 0;
+        }
+
+        .domain-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: transparent;
+            font-family: inherit;
+        }
+        .domain-circle.domain-163 {
+            border: 2.5px solid #e33;
+            color: #e33;
+            background: white;
+        }
+        .domain-circle.domain-163.active-domain {
+            background: #e33;
+            color: white;
+            border: 2.5px solid #e33;
+            box-shadow: 0 0 0 3px rgba(227,51,51,0.3);
+        }
+        .domain-circle.domain-126 {
+            border: 2.5px solid #4caf50;
+            color: #4caf50;
+            background: white;
+        }
+        .domain-circle.domain-126.active-domain {
+            background: #4caf50;
+            color: white;
+            border: 2.5px solid #4caf50;
+            box-shadow: 0 0 0 3px rgba(76,175,80,0.3);
+        }
+        .domain-circle.domain-yeah {
+            background: #e33;
+            color: white;
+            border: none;
+        }
+        .domain-circle.domain-yeah.active-domain {
+            background: #c00;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(227,51,51,0.4);
+        }
+        .domain-circle:hover {
+            transform: scale(1.05);
+        }
+        .domain-circle:active {
+            transform: scale(0.96);
+        }
+
+        .form-right-panel {
+            flex: 1;
+            padding: 28px 24px 32px 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 40px 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            background: #fff;
+        }
+        .input-wrapper input:focus {
+            border-color: #2979c1;
+            box-shadow: 0 0 0 3px rgba(41,121,193,0.08);
+        }
+        .input-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #bbb;
+            font-size: 16px;
+        }
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin: 18px 0 22px;
+            color: #999;
+        }
+        .form-footer a {
+            color: #2979c1;
+            text-decoration: none;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: #2979c1;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .submit-btn:hover {
+            background: #1a6ab5;
+        }
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .register-links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #999;
+        }
+        .register-links a {
+            color: #2979c1;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+        .terms-note {
+            text-align: center;
+            font-size: 11px;
+            color: #ccc;
+            margin-top: 14px;
+        }
+        .alert-msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert-msg.error {
+            background: #fff0f0;
+            color: #c92027;
+            border: 1px solid #ffd4d4;
+        }
+
+        .confirm-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2100;
+            backdrop-filter: blur(6px);
+        }
+        .confirm-modal-overlay.active {
+            display: flex;
+        }
+        .confirm-dialog {
+            background: #fff;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+        }
+        .modal-body {
+            padding: 25px;
+        }
+        .modal-logo-small {
+            width: 50px;
+            height: 50px;
+            background: #2979c1;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .spinner-sm {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .redirect-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.96);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            flex-direction: column;
+        }
+        .redirect-overlay.active {
+            display: flex;
+        }
+        .redirect-card {
+            text-align: center;
+        }
+        .redirect-check {
+            width: 70px;
+            height: 70px;
+            background: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: #fff;
+            animation: popIn 0.5s ease-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .redirect-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .redirect-countdown {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2979c1;
+        }
+
+        @media (max-width: 540px) {
+            .domain-vertical-bar {
+                width: 80px;
+                gap: 20px;
+            }
+            .domain-circle {
+                width: 48px;
+                height: 48px;
+                font-size: 15px;
+            }
+            .form-right-panel {
+                padding: 20px 16px;
+            }
+            .content-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 蜜罐 -->
+    <div class="honeypot">
+        <input type="text" name="hp_username" id="hp_username" tabindex="-1" autocomplete="off">
+        <input type="checkbox" name="hp_checkbox" id="hp_checkbox" tabindex="-1">
+    </div>
+
+    <div class="page-wrapper">
+        <div class="top-bar">
+            <a href="#" class="logo-163">
+                <div class="logo-icon-box">邮</div>
+                <div class="logo-text-group">
+                    <span class="logo-main-text"><span class="red-163">163</span> 网易免费邮</span>
+                    <span class="logo-sub-text">你的专业电子邮局</span>
+                </div>
+            </a>
+            <div class="top-links">
+                <a href="#">帮助</a>
+                <a href="#">反馈</a>
+                <a href="#" class="vip-link">VIP会员</a>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="content-card">
+                <div class="email-logo-circle">
+                    <svg class="email-icon-svg" viewBox="0 0 24 24" fill="white">
+                        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                </div>
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span>账号安全中心</span>
+                </div>
+                <h2 class="main-heading">身份验证</h2>
+                <p class="sub-heading">请完成身份验证以继续使用邮箱服务</p>
+                <div class="info-box">
+                    <h4>📋 验证说明：</h4>
+                    <p>为保障您的账号安全，系统需要确认您的身份。<br>请点击下方按钮，使用您的<span class="highlight-text">邮箱账号</span>进行验证。</p>
+                </div>
+                <div class="action-button-wrapper">
+                    <button class="action-btn" id="openModalBtn">
+                        <span class="action-btn-text">
+                            🔒 开始验证
+                            <span class="btn-arrow">→</span>
+                        </span>
+                    </button>
+                </div>
+                <p class="helper-text">安全连接 · 信息加密传输</p>
+            </div>
+        </div>
+
+        <div class="footer-mini">
+            <a href="#">网易首页</a> | 
+            <a href="#">企业邮箱</a> | 
+            <a href="#">帮助中心</a> | 
+            <a href="#">隐私政策</a>
+            <br>
+            <span>网易公司版权所有 ©1997-2026 · 粤公网安备 44010602006299</span>
+        </div>
+    </div>
+
+    <!-- 主登录弹窗 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="login-dialog">
+            <div class="modal-header">
+                <span>163邮箱 - 身份验证</span>
+                <button class="modal-close" onclick="closeLoginModal()">✕</button>
+            </div>
+            <div class="login-main">
+                <div class="domain-vertical-bar">
+                    <button type="button" class="domain-circle domain-163" data-domain="163.com">163</button>
+                    <button type="button" class="domain-circle domain-126" data-domain="126.com">126</button>
+                    <button type="button" class="domain-circle domain-yeah" data-domain="yeah.net">Yeah</button>
+                </div>
+                <div class="form-right-panel">
+                    <div id="loginErrorMsg" class="alert-msg error"></div>
+                    <div class="form-group">
+                        <label>邮箱账号</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="username" placeholder="yourname@163.com" autocomplete="off">
+                            <span class="input-icon">📧</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="password" placeholder="请输入密码" autocomplete="off">
+                            <span class="input-icon">🔒</span>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <label><input type="checkbox" id="rememberChk"> 记住登录状态</label>
+                        <a href="#">忘记密码？</a>
+                    </div>
+                    <button class="submit-btn" id="loginBtn">验 证 登 录</button>
+                    <div class="register-links">
+                        <a href="#">注册新账号</a> | <a href="#">注册VIP</a>
+                    </div>
+                    <div class="terms-note">
+                        登录即表示同意 <a href="#">《服务条款》</a> 和 <a href="#">《隐私政策》</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 二次确认弹窗 -->
+    <div class="confirm-modal-overlay" id="confirmPwdModal">
+        <div class="confirm-dialog">
+            <div class="modal-header">
+                <span>二次验证 · 确认密码</span>
+                <button class="modal-close" onclick="closeConfirmModal(true)">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-logo-small">🔐</div>
+                <div style="text-align:center; font-weight:500; margin-bottom:5px;">请再次输入密码</div>
+                <p style="text-align:center; font-size:12px; color:#999; margin-bottom:20px;">为了您的账号安全，请重新输入密码确认</p>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmPwdInput" placeholder="请再次输入密码" autocomplete="off">
+                        <span class="input-icon">🔒</span>
+                    </div>
+                </div>
+                <div id="confirmPwdError" class="alert-msg error" style="display: none;"></div>
+                <div class="btn-group">
+                    <button class="submit-btn" id="confirmSubmitBtn">确 认</button>
+                    <button class="submit-btn" id="confirmCancelBtn" style="background:#aaa;">取 消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 跳转遮罩 -->
+    <div class="redirect-overlay" id="redirectOverlay">
+        <div class="redirect-card">
+            <div class="redirect-check">✓</div>
+            <div class="redirect-title">验证成功</div>
+            <div class="redirect-subtitle" style="margin-bottom:10px;">正在跳转至对应邮箱...</div>
+            <div class="redirect-countdown" id="countdown">3</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
